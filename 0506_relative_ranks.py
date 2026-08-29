@@ -1,0 +1,72 @@
+"""
+LeetCode 506. 相对名次 (Relative Ranks)
+
+题目描述：
+给你一个长度为 n 的数组 sport_result，其中 sport_result[i] 是第 i 位运动员的比赛成绩。
+根据成绩排出名次后，返回一个长度为 n 的数组，其中第 i 位元素是第 i 位运动员的名次。
+前三名的名次分别为 "Gold Medal"、"Silver Medal" 和 "Bronze Medal"。
+
+示例：
+输入：sport_result = [5,4,3,2,1]
+输出：["Gold Medal","Silver Medal","Bronze Medal","4","5"]
+"""
+
+from typing import List
+
+
+class Solution:
+    def findRelativeRanks(self, score: List[int]) -> List[str]:
+        sorted_scores = sorted(enumerate(score), key=lambda x: -x[1])
+        result = [""] * len(score)
+
+        for rank, (i, _) in enumerate(sorted_scores):
+            if rank == 0:
+                result[i] = "Gold Medal"
+            elif rank == 1:
+                result[i] = "Silver Medal"
+            elif rank == 2:
+                result[i] = "Bronze Medal"
+            else:
+                result[i] = str(rank + 1)
+
+        return result
+
+
+def test():
+    s = Solution()
+    assert s.findRelativeRanks([5,4,3,2,1]) == ["Gold Medal","Silver Medal","Bronze Medal","4","5"]
+    print("✓ 测试1通过")
+    assert s.findRelativeRanks([10,3,8,9,4]) == ["Gold Medal","5","Bronze Medal","Silver Medal","4"]
+    print("✓ 测试2通过")
+    print("\n所有测试通过!")
+
+
+"""
+===== 思路讲解 =====
+
+核心思想：
+排序后根据排名分配名次。
+
+图示：
+
+    score = [5, 4, 3, 2, 1]
+
+    ┌─────────────────────────────────────────┐
+    │  排序后: (0,5),(1,4),(2,3),(3,2),(4,1) │
+    │                                          │
+    │  排名1 (索引0): Gold Medal             │
+    │  排名2 (索引1): Silver Medal           │
+    │  排名3 (索引2): Bronze Medal           │
+    │  排名4 (索引3): "4"                    │
+    │  排名5 (索引4): "5"                    │
+    │                                          │
+    │  结果: ["Gold Medal","Silver Medal",   │
+    │         "Bronze Medal","4","5"]         │
+    └─────────────────────────────────────────┘
+
+时间复杂度：O(n log n)
+空间复杂度：O(n)
+"""
+
+if __name__ == "__main__":
+    test()
