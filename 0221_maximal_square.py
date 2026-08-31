@@ -14,6 +14,33 @@ from typing import List
 
 class Solution:
     def maximalSquare(self, matrix: List[List[str]]) -> int:
+        m,n = len(matrix), len(matrix[0])
+
+        dp = [[0 for _ in range(n)] for _ in range(m)]
+        max_side = 0
+
+        for i in range(m):
+            for j in range(n):
+                left = 0
+                if i > 0:
+                    left = dp[i-1][j]
+
+                up = 0
+                if j > 0:
+                    up = dp[i][j-1]
+
+                tmp = 0
+                if i > 0 and j > 0:
+                    tmp = dp[i-1][j-1]
+
+                if matrix[i][j] == "1":
+                    dp[i][j] = min(tmp, left, up) + 1
+                max_side = max(dp[i][j], max_side)
+
+        return max_side * max_side
+
+
+    def maximalSquare_v1(self, matrix: List[List[str]]) -> int:
         if not matrix:
             return 0
 
