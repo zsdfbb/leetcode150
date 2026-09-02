@@ -15,6 +15,32 @@ from typing import List
 
 class Solution:
     def minPathSum(self, grid: List[List[int]]) -> int:
+        m,n = len(grid), len(grid[0])
+
+        for i in range(m):
+            for j in range(n):
+                up = 0
+                if i > 0:
+                    up = grid[i-1][j]
+
+                left = 0
+                if j > 0:
+                    left = grid[i][j-1]
+
+                if i == 0:
+                    grid[i][j] = grid[i][j] + left
+                    continue
+
+                if j == 0:
+                    grid[i][j] = grid[i][j] + up
+                    continue
+
+                grid[i][j] = grid[i][j] + min(up, left)
+                print("grid[{}][{}]: {}\n".format(i, j, grid[i][j]))
+
+        return grid[m-1][n-1]
+
+    def minPathSum_v1(self, grid: List[List[int]]) -> int:
         m, n = len(grid), len(grid[0])
 
         for i in range(m):
