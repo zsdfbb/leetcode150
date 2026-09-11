@@ -18,6 +18,27 @@ from typing import List
 
 class Solution:
     def merge(self, nums1: List[int], m: int, nums2: List[int], n: int) -> None:
+        i = m -1
+        j = n -1
+        l = m + n -1
+        while i>=0 and j >=0:
+            if nums2[j] > nums1[i]:
+                nums1[l] = nums2[j]
+                j -= 1
+            else:
+                nums1[l] = nums1[i]
+                i -= 1
+            l -= 1
+
+        while j >= 0:
+            nums1[l] = nums2[j]
+            j -= 1
+            l -= 1
+
+        # print(nums1)
+        return
+
+    def merge_v1(self, nums1: List[int], m: int, nums2: List[int], n: int) -> None:
         """
         不要返回任何值，直接修改 nums1 即可。
         """

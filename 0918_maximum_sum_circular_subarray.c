@@ -1,0 +1,130 @@
+/*
+LeetCode 918. 环形子数组的最大和 (Maximum Sum Circular Subarray)
+
+题目描述：
+给定一个长度为 n 的环形整数数组 nums ，返回 nums 的非空子数组能获得的最大和。
+环形数组意味着数组的末端与数组的开端相连。
+（形式上，nums[i] 的下一个元素是 nums[(i+1) % n]，nums[i] 的前一个元素是 nums[(i-1+n) % n]）
+
+示例：
+输入：nums = [1,-2,3,-2]
+输出：3
+解释：从子数组 [3] 得到最大和 3
+
+输入：nums = [5,-3,5]
+输出：10
+解释：从子数组 [5,5] 得到最大和 5+5=10（首尾相连）
+
+输入：nums = [-3,-2,-3]
+输出：-2
+解释：从子数组 [-2] 得到最大和 -2（全负时不能空选）
+*/
+#include <stdio.h>
+#include <stdlib.h>
+
+int maxSubarraySumCircular(int *nums, int numsSize) {
+    /* Kadane 同时求最大子数组和 与 最小子数组和 */
+    long long total = nums[0];
+    long long cur_max = nums[0], max_end = nums[0];
+    long long cur_min = nums[0], min_end = nums[0];
+
+    for (int i = 1; i < numsSize; i++) {
+        long long x = nums[i];
+        total += x;
+
+        max_end = (x > max_end + x) ? x : max_end + x;
+        cur_max = (cur_max > max_end) ? cur_max : max_end;
+
+        min_end = (x < min_end + x) ? x : min_end + x;
+        cur_min = (cur_min < min_end) ? cur_min : min_end;
+    }
+
+    /* 跨边界的最大和 = total - 最小子数组和
+       但若最小子数组和 == total（全负数），则不能用跨边界解 */
+    if (cur_min == total) return (int)cur_max;
+    long long res = (cur_max > total - cur_min) ? cur_max : (total - cur_min);
+    return (int)res;
+}
+
+#define CHECK(cond) do { if (!(cond)) { printf("✗ FAIL: %s (line %d)\n", #cond, __LINE__); return 1; } } while (0)
+
+int main(void) {
+    int n1[] = {1, -2, 3, -2};
+    CHECK(maxSubarraySumCircular(n1, 4) == 3);
+    printf("✓ 测试1通过: [1,-2,3,-2] = 3\n");
+
+    int n2[] = {5, -3, 5};
+    CHECK(maxSubarraySumCircular(n2, 3) == 10);
+    printf("✓ 测试2通过: [5,-3,5] = 10（环形 5+5）\n");
+
+    int n3[] = {-3, -2, -3};
+    CHECK(maxSubarraySumCircular(n3, 3) == -2);
+    printf("✓ 测试3通过: [-3,-2,-3] = -2（全负特判）\n");
+
+    int n4[] = {5, 5, 5, 5};
+    CHECK(maxSubarraySumCircular(n4, 4) == 20);
+    printf("✓ 测试4通过: 全正 = 全和 20\n");
+
+    int n5[] = {1};
+    CHECK(maxSubarraySumCircular(n5, 1) == 1);
+    printf("✓ 测试5通过: 单元素 = 1\n");
+
+    int n6[] = {-5};
+    CHECK(maxSubarraySumCircular(n6, 1) == -5);
+    printf("✓ 测试6通过: 单元素负 = -5\n");
+
+    int n7[] = {3, -1, 2, -1};
+    CHECK(maxSubarraySumCircular(n7, 4) == 4);
+    printf("✓ 测试7通过: [3,-1,2,-1] = 4（3+(-1)+2）\n");
+
+    int n8[] = {-2, 0, -1};
+    CHECK(maxSubarraySumCircular(n8, 3) == 0);
+    printf("✓ 测试8通过: 含 0 全局 = 0\n");
+
+    printf("\n所有测试通过!\n");
+    return 0;
+}
+
+/*
+===== 思路讲解 =====
+
+核心思想：
+环形子数组的最大和分两种情况：
+    1. 不跨边界  → 标准 Kadane
+    2. 跨边界    → 等于 total - 最小子数组和
+       （因为跨边界相当于"去掉中间一段"，剩下的两端拼起来就是环形子数组）
+
+全负数特判：
+    当所有数都 ≤ 0 时，"跨边界"解 = total - cur_min = total - total = 0，
+    但我们不能空选子数组，所以必须返回 cur_max（即最大元素本身）。
+    检测条件：cur_min == total。
+
+图示（用例 [5, -3, 5]）：
+
+    ┌──────────────────────────────────────────────┐
+    │  nums  = [5, -3, 5]                          │
+    │  total = 7                                   │
+    │                                              │
+    │  Kadane 最大子数组：                          │
+    │    5 → 5                                      │
+    │    5 + (-3) = 2                              │
+    │    max(2, -3) = 2 → cur_max = 5              │
+    │    2 + 5 = 7  → cur_max = 7                  │
+    │                                              │
+    │  Kadane 最小子数组：                          │
+    │    5 → 5,  cur_min = 5                       │
+    │    5 + (-3) = 2, min(2, -3) = -3             │
+    │    cur_min = -3                              │
+    │    -3 + 5 = 2,  min(2, 2) = 2               │
+    │    cur_min = -3                              │
+    │                                              │
+    │  跨边界 = 7 - (-3) = 10                       │
+    │  不跨边界 = 7                                │
+    │  答案 = max(7, 10) = 10                       │
+    └──────────────────────────────────────────────┘
+
+    等价于"丢掉中间 -3，保留 [5] 和 [5] 拼起来"。
+
+时间复杂度：O(n) — 一次遍历
+空间复杂度：O(1)
+*/
